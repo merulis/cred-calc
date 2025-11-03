@@ -1,7 +1,8 @@
 import tkinter as tk
 from tkinter import ttk, filedialog
 
-from src.models import MatchedPayment
+from src.matchedPayment import MatchedPayment
+
 
 class ResultView(tk.Toplevel):
     def __init__(self, master=None):
@@ -33,7 +34,9 @@ class ResultView(tk.Toplevel):
         self.table.tag_configure("evenrow", background="#ffffff")  # белый
 
     def _create_save_button(self):
-        self.save_button = tk.Button(self, text="Сохранить в файл", command=self._handle_save)
+        self.save_button = tk.Button(
+            self, text="Сохранить в файл", command=self._handle_save
+        )
         self.save_button.pack(pady=10)
 
     def _handle_save(self):
@@ -42,10 +45,7 @@ class ResultView(tk.Toplevel):
 
     def ask_save_path(self) -> str:
         return filedialog.asksaveasfilename(
-            defaultextension=".xlsx",
-            filetypes=[
-                ("Excel files", "*.xls *.xlsx")
-            ]
+            defaultextension=".xlsx", filetypes=[("Excel files", "*.xls *.xlsx")]
         )
 
     def insert_row(self, values: list | tuple):

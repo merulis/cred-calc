@@ -1,32 +1,44 @@
 SHELL := /bin/bash
 
 APP_NAME = cred_calc
-ENTRY = main.py
-ICON = assets/icon.ico
-REQ = requirements.txt
+ENTRY    = main.py
+ICON     = assets/icon.ico
 
-.PHONY: venv deps build rebuild clean run
+.PHONY: help sync build rebuild run run-bin clean format lint typecheck test
 
-venv:
-	@if [ ! -d ".venv" ]; then python3 -m venv .venv; fi
+# Автоматический help
+help: ## Показать список команд
+	@echo "Использование: make <команда>"
+	@echo ""
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
+		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-deps: venv 
-	@{ \
-		source .venv/bin/activate; \
-		python -m pip install --upgrade pip; \
-		if [ -f requirements.txt ]; then pip install -r requirements.txt; fi \
-	}
+sync: ## Установить зависимости (включая dev)
+	uv sync --group dev
 
-build: deps
-	@{ \
-		source .venv/bin/activate; \
-		pyinstaller --clean --onefile --windowed --icon=$(ICON) --name $(APP_NAME) $(ENTRY); \
-	}
+build: sync ## Собрать проект через PyInstaller
+	uv run pyinstaller --clean --onefile --windowed \
+		--icon $(ICON) --name $(APP_NAME) $(ENTRY)
 
-rebuild: clean build
+rebuild: clean build ## Полная пересборка
 
-run:
+run: sync ## Запустить проект из исходников
+	uv run python $(ENTRY)
+
+run-bin: ## Запустить собранный бинарник
 	./dist/$(APP_NAME)
 
-clean:
-	rm -rf build dist __pycache__ *.spec
+format: ## Отформатировать код (Black)
+	uv run black .
+
+lint: ## Проверить стиль кода (Ruff)
+	uv run ruff check .
+
+typecheck: ## Проверить типы (Mypy)
+	uv run mypy .
+
+test: ## Прогнать тесты (Pytest)
+	uv run pytest -q
+
+clean: ## Очистить артефакты сборки и кэши
+	rm -rf build dist __pycache__ .pytest_cache .mypy_cache *.spec

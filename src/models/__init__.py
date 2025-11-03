@@ -1,10 +1,8 @@
 from .actColumns import ActColumns
-from .credit import CashFlow
-from .matchedPayment import MatchedPayment
+from .cashFlow import CashFlow
 
 
 __all__ = (
     "ActColumns",
     "CashFlow",
-    "MatchedPayment",
 )

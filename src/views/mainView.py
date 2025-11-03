@@ -34,12 +34,12 @@ class MainView(tk.Frame):
         return self._on_calculate
 
     @on_load.setter
-    def on_load(self, callback):
+    def set_on_load(self, callback):
         self._on_load = callback
         self.load_button.config(command=self._on_load)
 
     @on_calculate.setter
-    def on_calculate(self, callback):
+    def set_on_calculate(self, callback):
         self._on_calculate = callback
         self.calc_button.config(command=self._call_calculate)
 

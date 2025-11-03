@@ -1,14 +1,14 @@
-from datetime import timedelta
 from decimal import Decimal
 from collections import deque
 
-from src.models import CashFlow, MatchedPayment
+from src.models import CashFlow
+from src.matchedPayment import MatchedPayment, DayCount
 
 
 class SettlementCalculator:
     def __init__(
         self,
-        deadline_days: timedelta.days,
+        deadline_days: DayCount,
         base_penalty_rate: Decimal,
         bank_rate: Decimal,
     ):
@@ -21,15 +21,11 @@ class SettlementCalculator:
         debits: deque[CashFlow],
         credits: list[CashFlow],
     ) -> list[MatchedPayment]:
+        # FIXME: in work
         settlement = []
         for credit in credits:
             while credit.amount > 0 and debits:
                 debit = debits[0]
-
-                matched_amount = self.amount_matching(debit, credit)
-
-                due_date = debit.date + timedelta(days=self.deadline_days)
-                overdue_days = max((credit.date - due_date).days, 0)
 
                 payment = MatchedPayment()
 

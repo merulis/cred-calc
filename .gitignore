@@ -6,6 +6,10 @@ __pycache__/
 # pytest files
 .pytest_cache
 
+# dev tools
+.ruff_cache
+.mypy_cache
+
 # C extensions
 *.so
 

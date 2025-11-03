@@ -86,12 +86,12 @@ class BaseActExtractor(ABC):
             credits.append(credit)
         return credits
 
-    def _unpack_debits(self, debits_df: pd.DataFrame) -> deque[Debit]:
-        debits_dq = deque()
+    def _unpack_debits(self, debits_df: pd.DataFrame) -> deque[CashFlow]:
+        debits_dq: deque = deque()
         for _, row in debits_df.iterrows():
             debit = row.to_dict()
             debits_dq.append(
-                Debit(
+                CashFlow(
                     name=debit.get(self.COLUMNS.name),
                     date=debit.get(self.COLUMNS.date),
                     amount=debit.get(self.COLUMNS.debit),
