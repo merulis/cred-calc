@@ -25,6 +25,6 @@ class ONECActExtractor(BaseActExtractor):
         for k, v in standart_columns.items():
             rename_columns.update({old_columns[k]: v})
 
-        df.rename(columns=self.COLUMNS.to_dict(), inplace=True)
+        df.rename(columns=rename_columns, inplace=True)
 
         return df

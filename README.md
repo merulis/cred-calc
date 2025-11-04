@@ -80,6 +80,8 @@
 
 Для сборки проекта используется [PyInstaller](https://pyinstaller.org/).
 
+Управление зависимостями и виртуальным окружением происходит через [UV] 
+
 ### 🐧 Linux
 
 1. Если tkinter представлен отдельным пакетом, то перед сборкой его необходимо поставить самостоятельно:
@@ -87,12 +89,20 @@
     sudo apt-get update && sudo apt-get install -y python3-tk tk-dev
     ```
 
-2. Запустите команду:
+2. Установите UV:
+    ```bash
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    ```
+    Инициализируйте проект
+    ```bash
+    uv init .
+    ```
+
+3. Запустите команду:
     ```bash
     make build
     ```
-
-3. Бинарный файл лежит по пути:
+    Бинарный файл лежит по пути:
     ```bash
     dist/cred_calc
     ```
@@ -104,16 +114,29 @@
 
 ### 🪟 Windows
 
-1. Установить зависимости:
+1.  Установите UV:
+    ```bash
+    irm https://astral.sh/uv/install.ps1 | iex
+    ```
+    Инициализируйте проект
+    ```bash
+    uv init .
+    ```
+
+2. Установить зависимости:
    ```bash
-   pip install pyinstaller
+   uv sync
    ```
-2. Запустить копиляцию:
+   Установить сразу все зависимости (включая dev):
    ```bash
-    pyinstaller --onefile --windowed --name cred_calc main.py
+   uv sync --group dev
    ```
-3. Бинарный файл лежит по пути:
+
+3. Запустить копиляцию:
+   ```bash
+    uv run pyinstaller --onefile --windowed --name cred_calc main.py
+   ```
+   Бинарный файл лежит по пути:
     ```bash
     dist/cred_calc.exe
     ```
-  

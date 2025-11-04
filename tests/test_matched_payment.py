@@ -132,3 +132,19 @@ def test_large_amount_precision_base_only():
     assert mp.base_penalty == q2(expected_raw)
     assert mp.percent_penalty == Decimal("0.00")
     assert mp.additional_penalty == Decimal("0.00")
+
+
+def test_penalties_breakdown_matches_properties():
+    mp = MatchedPayment(
+        outflow_date=date(2024, 1, 1),
+        inflow_date=date(2024, 1, 20),
+        paid_amount=Decimal("100.00"),
+        deadline=5,
+        bank_rate=Decimal("10"),
+        base_rate=Decimal("2"),
+    )
+
+    breakdown = mp.penalties
+    assert breakdown.base == mp.base_penalty
+    assert breakdown.additional == mp.additional_penalty
+    assert breakdown.percent == mp.percent_penalty

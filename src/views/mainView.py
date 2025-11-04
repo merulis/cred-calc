@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 
 class MainView(tk.Frame):
@@ -146,13 +146,14 @@ class MainView(tk.Frame):
             defaultextension=".xlsx", filetypes=[("Excel files", "*.xls *.xlsx")]
         )
 
-    def get_attributes(self) -> tuple[Decimal, Decimal, int]:
+    def get_attributes(self) -> tuple[Decimal, Decimal, int] | None:
         try:
             cb_rate = Decimal(self.cb_rate_var.get())
             base_penalty_rate = Decimal(self.base_penalty_rate.get())
             deadline = int(self.deadline_var.get())
-        except ValueError:
+        except (ValueError, InvalidOperation):
             messagebox.showerror("Error", "Incorrect attributs value")
+            return None
         return (cb_rate, base_penalty_rate, deadline)
 
     def clean_tables(self):

@@ -13,6 +13,7 @@ class ResultView(tk.Toplevel):
         self.on_save = None
 
         self._create_table()
+        self._create_summary_section()
         self._create_save_button()
 
     def _create_table(self):
@@ -52,3 +53,17 @@ class ResultView(tk.Toplevel):
         index = len(self.table.get_children())
         tag = "evenrow" if index % 2 == 0 else "oddrow"
         self.table.insert("", "end", values=values, tags=(tag,))
+
+    def _create_summary_section(self):
+        self.summary_label = tk.Label(self, text="", justify="left", anchor="w")
+        self.summary_label.pack(fill="x", padx=10, pady=(0, 10))
+
+    def set_summary(self, summary) -> None:
+        summary_text = (
+            "Итоговые санкции:\n"
+            f"  • Базовая неустойка: {summary.base_penalty:.2f}\n"
+            f"  • Штрафная неустойка: {summary.additional_penalty:.2f}\n"
+            f"  • Проценты: {summary.percent_penalty:.2f}\n"
+            f"  • Всего: {summary.total_penalty:.2f}"
+        )
+        self.summary_label.config(text=summary_text)
