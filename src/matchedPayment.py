@@ -30,12 +30,8 @@ class PenaltyBreakdown:
             "total_penalty": f"{self.total():.2f}",
         }
 
-
-@dataclass
-class MatchingFlow:
-    date: date
-    original: Decimal
-    remaining: Decimal
+    def to_tuple(self) -> tuple:
+        return (self.base, self.additional, self.percent)
 
 
 class MatchedPayment:
@@ -128,3 +124,10 @@ class MatchedPayment:
         if isinstance(value, Decimal):
             return value
         return Decimal(str(value))
+
+    def to_tuple(self) -> tuple:
+        return (
+            self.due_date,
+            self.overdue_days,
+            self.paid_amount,
+        ) + self.penalties.to_tuple()

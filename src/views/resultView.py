@@ -1,10 +1,10 @@
 import tkinter as tk
 from tkinter import ttk, filedialog
-
-from src.matchedPayment import MatchedPayment
+from src.settlementMaker import SettlementAct
 
 
 class ResultView(tk.Toplevel):
+
     def __init__(self, master=None):
         super().__init__(master)
         self.title("Результаты расчета")
@@ -17,22 +17,20 @@ class ResultView(tk.Toplevel):
         self._create_save_button()
 
     def _create_table(self):
-        map = MatchedPayment.fields_map()
-
         self.table = ttk.Treeview(
             self,
-            columns=list(map.keys()),
+            columns=list(SettlementAct.map().keys()),
             show="headings",
         )
 
-        for key, title in map.items():
+        for key, title in SettlementAct.map().items():
             self.table.heading(key, text=title)
             self.table.column(key, width=120, anchor="center")
 
         self.table.pack(fill="both", expand=True, pady=10)
 
-        self.table.tag_configure("oddrow", background="#e0e0e0")  # светло-серый
-        self.table.tag_configure("evenrow", background="#ffffff")  # белый
+        self.table.tag_configure("oddrow", background="#e0e0e0")
+        self.table.tag_configure("evenrow", background="#ffffff")
 
     def _create_save_button(self):
         self.save_button = tk.Button(
@@ -57,13 +55,3 @@ class ResultView(tk.Toplevel):
     def _create_summary_section(self):
         self.summary_label = tk.Label(self, text="", justify="left", anchor="w")
         self.summary_label.pack(fill="x", padx=10, pady=(0, 10))
-
-    def set_summary(self, summary) -> None:
-        summary_text = (
-            "Итоговые санкции:\n"
-            f"  • Базовая неустойка: {summary.base_penalty:.2f}\n"
-            f"  • Штрафная неустойка: {summary.additional_penalty:.2f}\n"
-            f"  • Проценты: {summary.percent_penalty:.2f}\n"
-            f"  • Всего: {summary.total_penalty:.2f}"
-        )
-        self.summary_label.config(text=summary_text)

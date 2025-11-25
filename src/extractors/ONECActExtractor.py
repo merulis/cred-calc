@@ -27,4 +27,8 @@ class ONECActExtractor(BaseActExtractor):
 
         df.rename(columns=rename_columns, inplace=True)
 
+        df[self.COLUMNS.date] = pd.to_datetime(
+            df[self.COLUMNS.date], format="%d.%m.%y", errors="coerce"
+        )
+
         return df

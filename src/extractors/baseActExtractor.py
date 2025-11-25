@@ -66,9 +66,6 @@ class BaseActExtractor(ABC):
         """
         debits_df = data[(data[self.COLUMNS.debit] > 0)].copy()
         debits_df = debits_df.drop(columns=[self.COLUMNS.credit])
-        debits_df[self.COLUMNS.date] = pd.to_datetime(
-            debits_df[self.COLUMNS.date], format="%d.%m.%y"
-        )
 
         credits_df = data[(data[self.COLUMNS.credit] > 0)].copy()
         credits_df = credits_df.drop(columns=[self.COLUMNS.debit])

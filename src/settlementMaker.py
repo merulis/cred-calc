@@ -1,24 +1,25 @@
 from collections import deque
 from dataclasses import dataclass, field
+from datetime import date
 from decimal import Decimal
 from typing import Iterable
+from copy import copy
 
 from src.models import CashFlow
 from src.matchedPayment import (
     MatchedPayment,
     DayCount,
-    MatchingFlow,
+    PenaltyBreakdown,
 )
 
 
 @dataclass
 class SettlementSummary:
-    base_penalty: Decimal = field(default_factory=lambda: Decimal("0.00"))
-    additional_penalty: Decimal = field(default_factory=lambda: Decimal("0.00"))
-    percent_penalty: Decimal = field(default_factory=lambda: Decimal("0.00"))
+    base_penalty: Decimal = Decimal("0.00")
+    additional_penalty: Decimal = Decimal("0.00")
+    percent_penalty: Decimal = Decimal("0.00")
 
-    def add(self, payment: MatchedPayment) -> None:
-        penalties = payment.penalties
+    def add(self, penalties: PenaltyBreakdown) -> None:
         self.base_penalty += penalties.base
         self.additional_penalty += penalties.additional
         self.percent_penalty += penalties.percent
@@ -37,22 +38,61 @@ class SettlementSummary:
 
 
 @dataclass
-class SettlementAct:
-    rows: list[MatchedPayment] = field(default_factory=list)
-    summary: SettlementSummary = field(default_factory=SettlementSummary)
+class MatchedFlow:
+    date: date
+    name: str
+    original: Decimal
+    remaining: Decimal
 
-    def __iter__(self):
-        return iter(self.rows)
+    def to_tuple(self) -> tuple:
+        return (self.date, self.name, self.original, self.remaining)
 
-    def __len__(self) -> int:
-        return len(self.rows)
 
-    def to_list(self) -> list[MatchedPayment]:
-        return list(self.rows)
+@dataclass(frozen=True)
+class SettlementRow:
+    outflow: MatchedFlow
+    inflow: MatchedFlow
+    matched_payment: MatchedPayment
+
+    def to_tuple(self) -> tuple:
+        return (
+            self.outflow.to_tuple()
+            + self.inflow.to_tuple()
+            + self.matched_payment.to_tuple()
+        )
+
 
 @dataclass
-class SettlementRow:
-    pass
+class SettlementAct:
+    rows: list[SettlementRow] = field(default_factory=list)
+    summary: SettlementSummary = field(default_factory=SettlementSummary)
+
+    @staticmethod
+    def map():
+        return {
+            "outflow_date": "Дата дебета",
+            "outflow_name": "Документ дебета",
+            "outflow_original": "Исходная сумма дебета",
+            "outflow_remaining": "Остаток дебета",
+            "inflow_date": "Дата кредита",
+            "inflow_name": "Документ кредита",
+            "inflow_original": "Исходная сумма кредита",
+            "inflow_remaining": "Остаток кредита",
+            "due_date": "Срок оплаты",
+            "overdue_days": "Дней просрочки",
+            "paid_amount": "Оплачено",
+            "penalty_base": "Базовая неустойка",
+            "penalty_additional": "Штрафная неустойка",
+            "penalty_percent": "Проценты (317.1)",
+        }
+
+    @classmethod
+    def headers(cls) -> list[str]:
+        return list(cls.map().keys())
+
+    @classmethod
+    def localized_headers(cls) -> list[str]:
+        return list(cls.map().values())
 
 
 class SettlementMaker:
@@ -81,6 +121,7 @@ class SettlementMaker:
 
         while in_q:
             credit = in_q.popleft()
+
             if credit.remaining <= zero:
                 continue
 
@@ -106,8 +147,17 @@ class SettlementMaker:
                     additional_penalty_start_after=self.additional_penalty_start_after,
                 )
 
-                settlement.rows.append(matched_payment)
-                settlement.summary.add(matched_payment)
+                settlement.rows.append(
+                    SettlementRow(
+                        outflow=copy(debit),
+                        inflow=copy(credit),
+                        matched_payment=matched_payment,
+                    )
+                )
+                settlement.summary.add(matched_payment.penalties)
+
+                debit.original -= paid_amount
+                credit.original -= paid_amount
 
                 if debit.remaining <= zero:
                     out_q.popleft()
@@ -115,11 +165,12 @@ class SettlementMaker:
         return settlement
 
     @staticmethod
-    def _prepare_deque(iterable: Iterable[CashFlow]) -> deque[MatchingFlow]:
+    def _prepare_deque(iterable: Iterable[CashFlow]) -> deque[MatchedFlow]:
         flows = sorted((item.copy() for item in iterable), key=lambda c: c.date)
         return deque(
-            MatchingFlow(
+            MatchedFlow(
                 date=f.date.date(),
+                name=f.name,
                 original=f.amount,
                 remaining=f.amount,
             )

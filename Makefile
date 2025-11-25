@@ -3,6 +3,7 @@ SHELL := /bin/bash
 APP_NAME = cred_calc
 ENTRY    = main.py
 ICON     = assets/icon.ico
+LEVEL 	 = DEBUG
 
 .PHONY: help sync build rebuild run run-bin clean format lint typecheck test
 
@@ -38,7 +39,7 @@ typecheck: ## Проверить типы (Mypy)
 	uv run mypy .
 
 test: ## Прогнать тесты (Pytest)
-	uv run pytest -q
+	uv run pytest -q --log-cli-level=$(LEVEL)
 
 clean: ## Очистить артефакты сборки и кэши
 	rm -rf build dist __pycache__ .pytest_cache .mypy_cache *.spec

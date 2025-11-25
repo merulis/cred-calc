@@ -74,10 +74,9 @@ class Controller:
         )
 
         self.result_view = ResultView(self.main_view)
-        for r in act.rows:
-            self.result_view.insert_row(r.to_list())
+        for row in act.rows:
+            self.result_view.insert_row(row.to_tuple())
 
-        self.result_view.set_summary(act.summary)
         self.result_view.on_save = lambda: self.save_results(act)
 
     def save_results(self, act):
