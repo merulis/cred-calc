@@ -66,9 +66,6 @@ class BaseActExtractor(ABC):
         """
         debits_df = data[(data[self.COLUMNS.debit] > 0)].copy()
         debits_df = debits_df.drop(columns=[self.COLUMNS.credit])
-        debits_df[self.COLUMNS.date] = pd.to_datetime(
-            debits_df[self.COLUMNS.date], format="%d.%m.%y"
-        )
 
         credits_df = data[(data[self.COLUMNS.credit] > 0)].copy()
         credits_df = credits_df.drop(columns=[self.COLUMNS.debit])
@@ -86,15 +83,15 @@ class BaseActExtractor(ABC):
             credits.append(credit)
         return credits
 
-    def _unpack_debits(self, debits_df: pd.DataFrame) -> deque[Debit]:
-        debits_dq = deque()
+    def _unpack_debits(self, debits_df: pd.DataFrame) -> deque[CashFlow]:
+        dq: deque = deque()
         for _, row in debits_df.iterrows():
             debit = row.to_dict()
-            debits_dq.append(
-                Debit(
+            dq.append(
+                CashFlow(
                     name=debit.get(self.COLUMNS.name),
                     date=debit.get(self.COLUMNS.date),
                     amount=debit.get(self.COLUMNS.debit),
                 )
             )
-        return debits_dq
+        return dq

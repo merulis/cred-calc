@@ -1,10 +1,13 @@
 import pandas as pd
 
-from src.models.enum.actFileType import ActFileType
+from src.models.enum.actFileType import ActFileTypes
+
 
 class ActValidator:
-    def validate(self, act_df: pd.DataFrame) -> ActFileType:
+    def validate(self, act_df: pd.DataFrame) -> ActFileTypes:
         if act_df.iat[0, 1] == "Акт сверки":
-            return ActFileType.ONEC
+            return ActFileTypes.ONEC
         elif len(act_df.loc[0].to_list()) == 4:
-            return ActFileType.PREPARED
+            return ActFileTypes.PREPARED
+        else:
+            raise ValueError("Undefined act format")

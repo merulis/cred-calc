@@ -6,7 +6,7 @@ from src.views.mainView import MainView
 from src.views.resultView import ResultView
 
 from src.actValidator import ActValidator
-from src.settlementCalculator import SettlementCalculator
+from src.settlementMaker import SettlementMaker
 
 from src.exporter.xlsExporter import XlsExporter
 from src.extractors.actExtractorFactory import ActExtractorFactory
@@ -15,13 +15,13 @@ from src.extractors.actExtractorFactory import ActExtractorFactory
 class Controller:
     def __init__(self, root):
         self.main_view = MainView(root)
-        self.main_view.on_load = self.load_data
-        self.main_view.on_calculate = self.run_calculations
+        self.main_view.set_on_load = self.load_data
+        self.main_view.set_on_calculate = self.run_calculations
 
         self.act_validator = ActValidator()
         self.extractor_factory = ActExtractorFactory()
 
-        self.calc = SettlementCalculator()
+        self.calc = SettlementMaker()
 
         self.debits = None
         self.credits = None
@@ -65,7 +65,7 @@ class Controller:
             self.main_view.show_message("Нет данных для расчёта")
             return
 
-        results = self.calc.make_settlement(
+        act = self.calc.make(
             self.debits,
             self.credits,
             deadline,
@@ -74,14 +74,14 @@ class Controller:
         )
 
         self.result_view = ResultView(self.main_view)
-        for r in results:
-            self.result_view.insert_row(r.to_list())
+        for row in act.rows:
+            self.result_view.insert_row(row.to_tuple())
 
-        self.result_view.on_save = lambda: self.save_results(results)
+        self.result_view.on_save = lambda: self.save_results(act)
 
-    def save_results(self, results):
+    def save_results(self, act):
         filepath = self.result_view.ask_save_path()
         if filepath:
-            XlsExporter.export_to_xls(results, filepath)
+            XlsExporter.to_xls(act, filepath)
 
         self.main_view.show_message(f"Файл сохранен: {filepath}")

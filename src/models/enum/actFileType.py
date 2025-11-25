@@ -1,5 +1,6 @@
 from enum import Enum
 
-class ActFileType(Enum):
+
+class ActFileTypes(Enum):
     ONEC = "1C"
     PREPARED = "prepared"

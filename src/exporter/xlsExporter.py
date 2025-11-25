@@ -1,8 +1,19 @@
 import pandas as pd
 
-from src.models import MatchedPayment
+from src.settlementMaker import SettlementAct
+
 
 class XlsExporter:
-    def export_to_xls(result: list, filepath: str):
-        df = pd.DataFrame([r.to_list() for r in result], columns=MatchedPayment.headers())
-        df.to_excel(filepath, index=False)
+    @staticmethod
+    def to_xls(data: SettlementAct, filepath: str):
+        df_rows = pd.DataFrame(
+            [row.to_tuple() for row in data.rows],
+            columns=SettlementAct.localized_headers(),
+        )
+
+        if data is None:
+            df_rows.to_excel(filepath, index=False)
+            return
+
+        with pd.ExcelWriter(filepath) as writer:
+            df_rows.to_excel(writer, index=False, sheet_name="Расчёт")
